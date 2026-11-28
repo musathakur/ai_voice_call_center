@@ -72,6 +72,8 @@ The dashboard currently supports local-proof administration of caller blacklist 
 
 The dashboard now includes a visual `STT / LLM / TTS / SIP settings` card. After subscribing, choose each provider, enter the key temporarily, click `Copy .env template`, paste the generated values into the local `.env` file, and restart the server. The form does not persist secrets or activate adapters; provider adapters and production credentials remain a separate integration milestone. Never commit `.env` or provider keys to GitHub.
 
+Each provider row has a dynamic `Open ... setup` button. It opens that provider's official console in a new tab. The `Start date` and `Expiry / renewal` fields are manual reminders stored only in this browser; they do not verify billing status or read subscription data from the provider.
+
 ## Production integration boundary
 
 The HTTP/WebSocket API is intentionally separated from the mock adapters. The next deployment milestone can replace `app/services/state.py` with Redis/PostgreSQL persistence and `app/adapters/mock.py` with IHMS/PBX/STT/LLM/TTS/SMS adapters without changing the admin UI contract. Before production, replace the proof token with JWT/RBAC and move all secrets to a secret manager.

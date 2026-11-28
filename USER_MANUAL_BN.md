@@ -78,6 +78,10 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 বর্তমান local proof mode-এ username-password login নেই। Admin token দিয়ে dashboard connect করতে হয়।
 
 1. Dashboard-এর **Admin token** ঘরে লিখুন: `local-admin-secret`
+
+## ৬. Provider subscription ও মেয়াদ ট্র্যাক করা
+
+Dashboard-এর **STT / LLM / TTS / SIP settings** card-এ প্রতিটি provider-এর জন্য provider নির্বাচন, official setup button, API key/secret এবং configuration field আছে। Dropdown থেকে provider বেছে পাশের **Open provider setup** চাপলে সংশ্লিষ্ট official console নতুন tab-এ খুলবে। Subscription শুরু হলে **Start date** এবং **Expiry / renewal** দিন। এগুলো browser-এর local reminder; app provider billing status যাচাই করে না—আসল status provider-এর billing page-এ দেখুন। **Copy .env template** দিয়ে local `.env` প্রস্তুত করুন; secret dashboard বা GitHub-এ commit করবেন না।
 2. **Connect** চাপুন।
 3. উপরের status যদি **Connected** হয়, dashboard ব্যবহারযোগ্য।
 
