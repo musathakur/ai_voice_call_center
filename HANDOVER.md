@@ -50,3 +50,11 @@ The local audio script intentionally uses an offline proof adapter for transcrip
 ## Next handover gate
 
 Replace `app/services/state.py` and `app/adapters/mock.py` behind the same interfaces with Redis/PostgreSQL/IHMS adapters; then add migration-backed persistence and provider contract tests before enabling production mode.
+
+## GitHub handover
+
+- Repository: https://github.com/musathakur/ai_voice_call_center
+- Branch: `main`
+- Initial upload commit: `00576f9`
+- Visibility: Public (the repository was created with GitHub's default visibility; change it to Private in Settings if required).
+- No `.env`, provider key, password, or generated runtime artifact was included.
