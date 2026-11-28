@@ -33,6 +33,15 @@ app = FastAPI(title="IHMS Voice Concierge", version="0.1.0", lifespan=lifespan)
 app.mount("/admin", StaticFiles(directory="static/admin", html=True), name="admin")
 
 
+@app.middleware("http")
+async def disable_admin_html_cache(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/admin/" or request.url.path.startswith("/admin/") and request.url.path.endswith(".html"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
 class BlacklistRequest(BaseModel):
     phone: str
     reason: str = Field(default="admin action", max_length=200)
