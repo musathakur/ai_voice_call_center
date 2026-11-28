@@ -71,8 +71,11 @@ class LocalState:
         record["status"] = "completed"
         record["ended_at"] = datetime.now(timezone.utc).isoformat()
 
-    def detail_rows(self, category: str) -> list[dict]:
+    def detail_rows(self, category: str, today_only: bool = False) -> list[dict]:
         records = list(reversed(self.call_records))
+        if today_only:
+            today = datetime.now(timezone.utc).date().isoformat()
+            records = [r for r in records if str(r.get("started_at", "")).startswith(today)]
         if category == "calls":
             return records
         if category == "appointments":

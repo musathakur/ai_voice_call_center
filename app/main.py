@@ -4,6 +4,7 @@ import json
 import time
 import uuid
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
@@ -273,11 +274,35 @@ def admin_overview(x_admin_token: str | None = Header(default=None)):
 
 
 @app.get("/api/v1/admin/details/{category}")
-def admin_details(category: str, x_admin_token: str | None = Header(default=None)):
+def admin_details(category: str, today: bool = False, x_admin_token: str | None = Header(default=None)):
     require_admin(x_admin_token)
     if category not in {"calls", "appointments", "transfers", "guards"}:
         raise HTTPException(status_code=404, detail="detail category not found")
-    return {"category": category, "items": state.detail_rows(category)}
+    return {"category": category, "today": today, "items": state.detail_rows(category, today_only=today)}
+
+
+@app.get("/api/v1/admin/report")
+def admin_report(start: date | None = None, end: date | None = None, x_admin_token: str | None = Header(default=None)):
+    require_admin(x_admin_token)
+    start = start or date.today()
+    end = end or start
+    if end < start:
+        raise HTTPException(status_code=400, detail="end date must be on or after start date")
+    rows = [
+        row for row in state.detail_rows("calls")
+        if start.isoformat() <= str(row.get("started_at", ""))[:10] <= end.isoformat()
+    ]
+    return {
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+        "summary": {
+            "calls": len(rows),
+            "appointments": sum(1 for row in rows if row["appointment_request"]),
+            "transfers": sum(1 for row in rows if row["transfer_requested"]),
+            "guard_events": sum(len(row["guard_events"]) for row in rows),
+        },
+        "items": rows,
+    }
 
 
 @app.get("/api/v1/admin/branding")

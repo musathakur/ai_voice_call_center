@@ -151,3 +151,6 @@ def test_local_audio_websocket_requires_sip_token_and_accepts_binary_chunks():
     assert details.status_code == 200
     assert details.json()["items"][0]["call_sid"] == call_sid
     assert details.json()["items"][0]["audio_bytes"] == 3200
+    report = client.get("/api/v1/admin/report?start=2000-01-01&end=2100-01-01", headers=headers)
+    assert report.status_code == 200
+    assert report.json()["summary"]["calls"] >= 1
