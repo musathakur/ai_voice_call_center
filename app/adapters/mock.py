@@ -4,6 +4,12 @@ from datetime import date, timedelta
 
 
 class MockIHMS:
+    """Local proof adapter; replace this class with the hospital API adapter.
+
+    Keep ``slots`` and ``book`` signatures stable, then map their arguments to
+    the hospital's doctor-schedule and appointment-create endpoints.
+    """
+
     def __init__(self):
         self.bookings: dict[str, dict] = {}
 

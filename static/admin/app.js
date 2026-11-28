@@ -7,6 +7,8 @@ $("connect").onclick=async()=>{token=$("token").value.trim();localStorage.setIte
 $("toggle-token").onclick=()=>{const input=$("token"),visible=input.type==="text";input.type=visible?"password":"text";$("toggle-token").textContent=visible?"Show":"Hide";$("toggle-token").setAttribute("aria-label",visible?"Show admin token":"Hide admin token");$("toggle-token").setAttribute("aria-pressed",String(!visible))};
 const providerFields=["stt-key","llm-key","tts-key","sip-key"];
 $("toggle-provider-keys").onclick=()=>{const show=$("toggle-provider-keys").textContent==="Show keys";providerFields.forEach(id=>$(id).type=show?"text":"password");$("toggle-provider-keys").textContent=show?"Hide keys":"Show keys"};
+// Provider integration map: add a provider here only with its official console
+// URL; runtime API adapters and secret names belong in the backend/.env layer.
 const providerLinks={stt:{deepgram:"https://console.deepgram.com/"},llm:{gemini:"https://aistudio.google.com/apikey",openai:"https://platform.openai.com/api-keys"},tts:{azure:"https://portal.azure.com/"},sip:{twilio:"https://console.twilio.com/"}};
 const providerLinkLabels={deepgram:"Get Deepgram subscription",gemini:"Get Gemini API key",openai:"Get OpenAI API key",azure:"Get Azure Speech subscription",twilio:"Get Twilio Voice subscription"};
 function syncProviderLink(kind){const provider=$(kind+"-provider"),link=$(kind+"-subscription"),url=(providerLinks[kind]||{})[provider.value];link.hidden=!url;if(url){link.href=url;link.textContent=providerLinkLabels[provider.value]||"Get provider access"}}

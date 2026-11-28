@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     phi_encryption_key: SecretStr = SecretStr("local-phi-key")
     admin_jwt_secret: SecretStr = SecretStr("local-admin-secret")
     ihms_integration_mode: Literal["rest", "db_view", "hybrid"] = "rest"
+    # Production REST/DB integration reads these values from .env; never place
+    # provider keys or hospital credentials in source control or the dashboard.
     ihms_base_url: str | None = None
     ihms_database_url: SecretStr | None = None
     allow_async_booking: bool = False

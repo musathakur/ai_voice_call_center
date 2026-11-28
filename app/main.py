@@ -48,6 +48,8 @@ def _save_runtime_limits() -> None:
 
 _load_runtime_limits()
 state = LocalState()
+# Integration seam: replace MockIHMS with a REST/DB-backed adapter in production;
+# keep the slots/book contract stable so voice tools and tests do not change.
 ihms = MockIHMS()
 
 
@@ -161,6 +163,8 @@ def create_local_voice_session(x_admin_token: str | None = Header(default=None))
 
 @app.post("/api/v1/internal/webhooks/ihms-sync")
 async def ihms_sync(request: Request):
+    # Hospital system webhook boundary: keep HMAC, timestamp replay protection,
+    # and event-idempotency here when connecting the real IHMS event publisher.
     body = await request.body()
     timestamp = request.headers.get("X-IHMS-Timestamp", "")
     signature = request.headers.get("X-IHMS-Signature", "")
@@ -210,6 +214,8 @@ async def voice(websocket: WebSocket):
     audio_bytes = 0
     call_record = state.start_call(call_sid, source)
     try:
+        # Provider integration boundary: replace the proof STT/LLM/TTS steps
+        # below with provider adapters, while preserving guard and audit events.
         await websocket.send_json({"event": "greeting", "text": "আসসালামু আলাইকুম। আমি মাহমুদা খান। Digital Healthcare Voice Assistant-এ আপনাকে স্বাগতম। কীভাবে আপনাকে সাহায্য করতে পারি?"})
         while True:
             received = await websocket.receive()
