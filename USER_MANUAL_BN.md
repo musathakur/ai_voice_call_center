@@ -85,15 +85,15 @@ Dashboard-এর **STT / LLM / TTS / SIP settings** card-এ প্রতিট�
 
 ### ৬.১ Provider comparison ও policy
 
-| Service | ব্যবহার | Free / price model | Official page |
+| Service | ব্যবহার | মূল সুবিধা | Official page |
 |---|---|---|---|
-| Deepgram | STT | Usage-based; current rate pricing page-এ | https://deepgram.com/pricing |
-| Google Gemini API | LLM | Free tier আছে; paid tier token অনুযায়ী | https://ai.google.dev/gemini-api/docs/pricing |
-| OpenAI API | LLM | Model অনুযায়ী input/output token billing | https://developers.openai.com/api/docs/pricing |
-| Azure Speech | TTS/STT | F0-তে সীমিত free quota; paid usage আলাদা | https://azure.microsoft.com/en-us/pricing/details/speech/ |
-| Twilio Voice | SIP/phone | Pay-as-you-go; দেশ, নম্বর ও call direction অনুযায়ী | https://www.twilio.com/en-us/voice/pricing/us |
+| Deepgram | STT | Real-time transcription ও speech intelligence | https://deepgram.com/pricing |
+| Google Gemini API | LLM | Multilingual reasoning ও structured responses | https://ai.google.dev/gemini-api/docs/get-started |
+| OpenAI API | LLM | LLM, tool calling ও realtime options | https://platform.openai.com/api-keys |
+| Azure Speech | TTS/STT | Speech recognition ও natural voice synthesis | https://portal.azure.com/ |
+| Twilio Voice | SIP/phone | Phone number, SIP ও programmable voice | https://console.twilio.com/ |
 
-Price, quota, tax এবং regional availability পরিবর্তিত হতে পারে—চূড়ান্ত সিদ্ধান্তের আগে official page দেখুন। ChatGPT/Gemini consumer subscription API billing-এর সমান নয়। API key কখনো GitHub বা public chat-এ রাখবেন না।
+Provider-এর policy, quota ও regional availability official page-এ যাচাই করুন। ChatGPT/Gemini consumer subscription API access-এর সমান নয়। API key কখনো GitHub বা public chat-এ রাখবেন না।
 2. **Connect** চাপুন।
 3. উপরের status যদি **Connected** হয়, dashboard ব্যবহারযোগ্য।
 
