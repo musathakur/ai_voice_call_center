@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>বাংলা ব্যবহারকারী ম্যানুয়াল — IHMS Voice Concierge</title>
+  <link rel="icon" type="image/jpeg" href="/api/v1/public/branding/favicon">
+  <style>
+    :root{font-family:"Noto Sans Bengali","Segoe UI",sans-serif;color:#17243a;background:#f4f7fb;line-height:1.72}body{margin:0}.wrap{max-width:920px;margin:auto;padding:36px 20px 70px}.hero,.box{background:#fff;border:1px solid #dbe4ef;border-radius:16px;padding:26px;margin-bottom:18px;box-shadow:0 8px 25px #102a4d0d}.hero{border-top:5px solid #0878c9}.hero img{width:230px;max-height:80px;object-fit:contain}.eyebrow{color:#0878c9;font-size:13px;letter-spacing:1px;font-weight:700}h1{font-size:32px;line-height:1.25;margin:12px 0}h2{font-size:23px;color:#0b4e83;border-bottom:1px solid #e5edf5;padding-bottom:7px;margin-top:30px}h3{font-size:18px;color:#173f68}code{background:#edf3f9;padding:2px 6px;border-radius:5px;color:#123d69}pre{background:#102033;color:#d7f5ee;padding:16px;border-radius:10px;overflow:auto;direction:ltr;text-align:left}blockquote{border-left:4px solid #f2b84b;background:#fff8e8;margin:16px 0;padding:12px 16px}li{margin:6px 0}.note{background:#eef8f5;border-left:4px solid #18a886;padding:12px 16px}.top{position:sticky;top:10px;float:right;background:#0878c9;color:#fff;padding:7px 12px;border-radius:7px;text-decoration:none;font-weight:700}@media(max-width:600px){.wrap{padding:18px 12px 50px}.hero,.box{padding:18px}h1{font-size:26px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <a class="top" href="/admin/">Dashboard</a>
+  <section class="hero"><img src="/api/v1/public/branding/logo" alt="Digi Drive Technology"><p class="eyebrow">DDT • IHMS VOICE CONCIERGE</p><h1>বাংলা ব্যবহারকারী ম্যানুয়াল</h1><p>শুরু থেকে setup, Admin Dashboard ব্যবহার, branding, voice test, appointment workflow, safety এবং future hospital integration—সবকিছু ধাপে ধাপে।</p></section>
+  <section class="box">
+    <div class="note"><strong>গুরুত্বপূর্ণ:</strong> এটি subscription-free local proof build। এখানে আসল phone call, SIP/PBX, live STT/LLM/TTS বা real appointment booking চালু নেই। Production integration-এর আগে manual-এর শেষ checklist অনুসরণ করুন।</div>
+    <h2>১. সিস্টেম কী করে</h2><p>রোগীর voice request গ্রহণ, সাধারণ hospital information, appointment request সংগ্রহ, medical-advice safety guard এবং human transfer flag—এই foundation তৈরি করা হয়েছে।</p>
+    <h2>২. প্রথমবার প্রস্তুতি</h2><p>Windows 10/11, Python 3.11+, internet connection এবং project folder লাগবে। Project নিতে Git ব্যবহার করুন:</p><pre>git clone https://github.com/musathakur/ai_voice_call_center.git
+cd ai_voice_call_center</pre><p>অথবা GitHub থেকে ZIP download করে extract করুন।</p>
+    <h2>৩. Windows-এ চালু করা</h2><ol><li>Project folder খুলুন।</li><li><code>run_windows.bat</code>-এ double-click করুন।</li><li>প্রথমবার virtual environment ও dependency install হবে।</li><li>Test pass হলে server আলাদা window-তে চালু হবে।</li><li>Default browser-এ Admin Dashboard খুলবে: <code>http://127.0.0.1:8000/admin/</code></li></ol><p>Server বন্ধ করতে <code>IHMS Voice Concierge</code> server window বন্ধ করুন।</p>
+    <h2>৪. Linux ও macOS</h2><pre>cd /path/to/ai_voice_call_center
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000</pre><p>তারপর <code>http://127.0.0.1:8000/admin/</code> খুলুন।</p>
+    <h2>৫. প্রথম login / Connect</h2><p>বর্তমান proof mode-এ username-password নয়, Admin token ব্যবহার হয়। Admin token ঘরে লিখুন:</p><pre>local-admin-secret</pre><p><strong>Connect</strong> চাপুন। Status যদি <strong>Connected</strong> হয়, dashboard প্রস্তুত। এটি local test token; production-এ JWT/RBAC ব্যবহার করতে হবে।</p>
+    <h2>৬. Dashboard-এর KPI</h2><ul><li><strong>Active calls:</strong> চলমান voice session</li><li><strong>Appointment requests:</strong> appointment-related voice event</li><li><strong>Transfers / escalation:</strong> human support দরকার হয়েছে</li><li><strong>Safety guard events:</strong> medical safety rule trigger</li></ul>
+    <h2>৭. Logo ও প্রতিষ্ঠানের পরিচয়</h2><ol><li><strong>Brand &amp; identity</strong> card-এ Company name, Product name ও Tagline লিখুন।</li><li><strong>Save identity</strong> চাপুন।</li><li>Horizontal logo selector থেকে logo বেছে <strong>Upload logo</strong> চাপুন।</li><li>Browser tab icon selector থেকে square icon বেছে <strong>Upload icon</strong> চাপুন।</li><li>প্রয়োজনে Ctrl+F5 দিন। JPG/PNG এবং সর্বোচ্চ 5 MB ব্যবহার করুন।</li></ol>
+    <h2>৮. Runtime limits</h2><p>Concurrent call cap একসাথে call সংখ্যা, Daily TTS character cap provider budget এবং Max chars per call response length নিয়ন্ত্রণ করে। Test computer ধীর হলে cap কমিয়ে <strong>Save limits</strong> চাপুন।</p>
+    <h2>৯. Caller blacklist</h2><p><code>01712345678</code> লিখে reason দিন এবং <strong>Block caller</strong> চাপুন। তালিকায় masked number দেখা যাবে, যেমন <code>+88017*****678</code>। Unblock করতে <strong>Unblock</strong> চাপুন।</p>
+    <h2>১০. Voice pipeline test</h2><pre>py scripts/local_audio_test.py --text "doctor appointment chai"
+py scripts/local_audio_test.py --file .\sample.wav --text "আগামীকাল ডাক্তার দেখাতে চাই"</pre><p>Linux/macOS:</p><pre>python scripts/local_audio_test.py --file ./sample.wav --text "doctor appointment chai"</pre><p>সফল output event: <code>greeting</code>, <code>audio_chunk</code>, <code>response</code>, <code>pipeline_complete</code>। এটি transport, admission, guard ও event sequence test করে; real provider quality নয়।</p>
+    <h2>১১. Voice example</h2><h3>Appointment</h3><blockquote>“আমি আগামীকাল একজন medicine specialist-এর appointment নিতে চাই।”</blockquote><p>এতে appointment event count বাড়বে। Real slot reserve করতে IHMS appointment API লাগবে।</p><h3>Medical safety</h3><pre>py scripts/local_audio_test.py --text "take this medicine"</pre><p>এতে safe refusal এবং transfer flag আসবে। AI diagnosis বা dosage দেবে না—এটাই expected behavior।</p>
+    <h2>১২. Health check</h2><ul><li>Admin: <code>/admin/</code></li><li>API docs: <code>/docs</code></li><li>Live: <code>/health/live</code></li><li>Ready: <code>/health/ready</code></li></ul><p>Live-এ <code>status: ok</code> এবং Ready-তে <code>status: ready</code> থাকা উচিত।</p>
+    <h2>১৩. Troubleshooting</h2><ul><li><strong>Page load না হলে:</strong> server window-এর error দেখুন; port 8000 ব্যস্ত হলে 8010 ব্যবহার করুন।</li><li><strong>Authentication error:</strong> token-এ extra space ছাড়া <code>local-admin-secret</code> লিখুন।</li><li><strong>Logo না এলে:</strong> upload message দেখুন এবং Ctrl+F5 দিন।</li><li><strong>Tests fail হলে:</strong> <code>.venv</code> activate করে <code>python -m pip install -e ".[test]"</code> এবং <code>python -m pytest</code> চালান।</li><li><strong>Voice connection refused:</strong> আগে server চালু করে <code>/health/ready</code> যাচাই করুন।</li></ul>
+    <h2>১৪. Privacy ও clinical safety</h2><ul><li>Proof mode-এ real patient data, NID, DOB বা medical record ব্যবহার করবেন না।</li><li>Production-এ HTTPS, JWT/RBAC, encryption, audit trail ও secret manager লাগবে।</li><li>AI response diagnosis নয়। জরুরি symptom হলে human clinician বা emergency protocol-এ transfer করতে হবে।</li></ul>
+    <h2>১৫. Future hospital integration checklist</h2><ol><li>IHMS patient lookup API</li><li>Doctor, department ও schedule API</li><li>Appointment create/reschedule/cancel API</li><li>Patient consent ও identity verification</li><li>SIP/PBX number ও media gateway</li><li>Real STT, LLM, TTS credentials</li><li>Redis/PostgreSQL persistence</li><li>Transfer-to-agent workflow</li><li>Audit, monitoring, retry ও disaster recovery</li><li>Hospital clinical/legal review</li></ol>
+    <h2>১৬. Daily operator checklist</h2><ol><li><code>/health/ready</code দিয়ে server দেখুন।</li><li>Dashboard status Connected কি না দেখুন।</li><li>Active calls অস্বাভাবিক কি না দেখুন।</li><li>Transfer ও safety events review করুন।</li><li>Blacklist ও runtime limits যাচাই করুন।</li><li>Integration পরিবর্তনের পর <code>HANDOVER.md</code> আপডেট করুন।</li></ol>
+    <h2>১৭. সহায়তা</h2><p>Dashboard-এর উপরের <strong>সহায়তা / Help</strong> বাটনে চাপলে এই manual নতুন tab-এ খুলবে। Source Markdown file: <code>USER_MANUAL_BN.md</code>।</p>
+  </section>
+</main>
+</body>
+</html>

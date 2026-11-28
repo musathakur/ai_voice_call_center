@@ -61,6 +61,16 @@ def test_health_and_security_headers():
     assert response.headers["x-content-type-options"] == "nosniff"
 
 
+def test_admin_help_manual_is_available():
+    client = TestClient(app)
+    dashboard = client.get("/admin/")
+    manual = client.get("/admin/manual.html")
+    assert dashboard.status_code == 200
+    assert 'href="/admin/manual.html"' in dashboard.text
+    assert manual.status_code == 200
+    assert "বাংলা ব্যবহারকারী ম্যানুয়াল" in manual.text
+
+
 def test_admin_blacklist_and_runtime_config_are_authenticated():
     client = TestClient(app)
     assert client.get("/api/v1/admin/overview").status_code == 401
