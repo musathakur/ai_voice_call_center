@@ -11,7 +11,9 @@ cd H:\GitHub\ai_voice_call_center
 .\run_windows.bat
 ```
 
-The batch file creates `.venv`, installs the project and test dependencies, runs tests, and starts the server. Open:
+The batch file creates `.venv`, installs the project and test dependencies, runs tests, starts the server in a separate window, and automatically opens the admin dashboard in your default browser. Close the `IHMS Voice Concierge` server window to stop it.
+
+The browser URLs are:
 
 - API docs: http://127.0.0.1:8000/docs
 - Admin dashboard: http://127.0.0.1:8000/admin/
