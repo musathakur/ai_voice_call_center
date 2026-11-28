@@ -80,9 +80,12 @@ def test_admin_blacklist_and_runtime_config_are_authenticated():
     assert added.status_code == 200
     assert added.json()["item"]["phone_masked"] == "+88017*****678"
     assert "+8801712345678" not in added.text
-    updated = client.patch("/api/v1/admin/config", json={"concurrent_call_cap": 42}, headers=headers)
+    updated = client.patch("/api/v1/admin/config", json={"concurrent_call_cap": 42, "max_chars_per_call": 1800}, headers=headers)
     assert updated.status_code == 200
     assert updated.json()["changed"]["concurrent_call_cap"] == 42
+    assert updated.json()["changed"]["max_chars_per_call"] == 1800
+    overview = client.get("/api/v1/admin/overview", headers=headers)
+    assert overview.json()["max_chars_per_call"] == 1800
 
 
 def test_admin_branding_settings_and_image_upload():

@@ -231,6 +231,7 @@ def admin_overview(x_admin_token: str | None = Header(default=None)):
         "mode": "proof",
         "active_calls": state.active_calls,
         "concurrent_call_cap": settings.concurrent_call_cap,
+        "max_chars_per_call": settings.max_chars_per_call,
         "daily_tts_chars": dict(state.tts_chars),
         "daily_character_budget_cap": settings.daily_character_budget_cap,
         "blocked_callers": len(state.blocked_callers),
