@@ -84,6 +84,11 @@ def ready(request: Request):
     return {"status": "ready", "mode": "proof", "active_calls": state.active_calls}
 
 
+@app.get("/api/v1/public/branding")
+def public_branding_meta():
+    return {key: state.branding[key] for key in ("company_name", "product_name", "tagline")}
+
+
 @app.get("/api/v1/public/branding/{kind}")
 def public_branding(kind: str):
     if kind not in {"logo", "favicon"}:

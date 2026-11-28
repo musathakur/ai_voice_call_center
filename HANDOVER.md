@@ -20,6 +20,7 @@ Implemented a subscription-free, deterministic proof harness from SRS v5.3. It i
 - Admin Brand & Identity settings: company name, product name, tagline, horizontal logo upload, and browser favicon upload. Default DDT assets are in `static/branding/`; uploaded runtime assets are kept under ignored `runtime/branding/`.
 - Medical operations snapshot: appointment voice-intake count, transfer/escalation count, safety-guard events, and future IHMS/SIP adapter readiness indicators.
 - KPI cards are clickable and open authenticated detail tables for calls, appointment requests, transfers/escalations, and safety guard events. Local proof call records include call ID, timestamps, status, audio bytes, turns, transcript excerpt, and related events.
+- Branding upload controls now show the selected file immediately, preview the attached image, load saved identity fields before admin Connect, and refresh the uploaded logo/favicon after success. Fixed an `app.js` syntax error that previously prevented all dashboard event handlers from loading.
 - Bengali end-user manual in `USER_MANUAL_BN.md` plus browser version at `/admin/manual.html`; the Dashboard `সহায়তা / Help` button opens it in a new tab.
 - Caller blacklist add/remove with masked display and HMAC-only storage.
 - Runtime limit update API for concurrent calls, TTS budget and response length.
