@@ -19,6 +19,33 @@ from app.modules.guards import FactualConsistencyGuard, MedicalAdviceGuard, sani
 from app.services.state import LocalState
 
 settings = Settings()
+_RUNTIME_LIMITS_FILE = Path("runtime/runtime_limits.json")
+_RUNTIME_LIMIT_FIELDS = ("concurrent_call_cap", "daily_character_budget_cap", "max_chars_per_call")
+
+
+def _load_runtime_limits() -> None:
+    try:
+        saved = json.loads(_RUNTIME_LIMITS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return
+    if not isinstance(saved, dict):
+        return
+    bounds = {"concurrent_call_cap": (1, 500), "daily_character_budget_cap": (1000, None), "max_chars_per_call": (200, 20000)}
+    for field in _RUNTIME_LIMIT_FIELDS:
+        value = saved.get(field)
+        low, high = bounds[field]
+        if isinstance(value, int) and value >= low and (high is None or value <= high):
+            setattr(settings, field, value)
+
+
+def _save_runtime_limits() -> None:
+    _RUNTIME_LIMITS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    temporary = _RUNTIME_LIMITS_FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps({field: getattr(settings, field) for field in _RUNTIME_LIMIT_FIELDS}, indent=2), encoding="utf-8")
+    temporary.replace(_RUNTIME_LIMITS_FILE)
+
+
+_load_runtime_limits()
 state = LocalState()
 ihms = MockIHMS()
 
@@ -335,5 +362,6 @@ def patch_runtime_config(payload: RuntimeConfigPatch, x_admin_token: str | None 
     changed = payload.model_dump(exclude_none=True)
     for key, value in changed.items():
         setattr(settings, key, value)
+    _save_runtime_limits()
     state.security_audit.append({"action": "runtime_config_update", "fields": sorted(changed)})
     return {"status": "updated", "changed": changed}
