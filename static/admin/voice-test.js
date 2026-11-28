@@ -2,7 +2,7 @@ let socket=null;
 let recognition=null;
 let active=false;
 const $=id=>document.getElementById(id);
-const token=()=>sessionStorage.getItem("ihms_admin_token")||"";
+const token=()=>localStorage.getItem("ihms_admin_token")||"";
 function setStatus(text){$("status").textContent=text}
 function addLine(who,text){const line=document.createElement("p");line.className=who;line.textContent=`${who === "you" ? "আপনি" : "Assistant"}: ${text}`;$("conversation").appendChild(line);line.scrollIntoView({behavior:"smooth",block:"nearest"})}
 function speak(text){if("speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="bn-BD";window.speechSynthesis.speak(utterance)}}
