@@ -276,3 +276,18 @@ Production integration-এর আগে এই ধাপগুলো সম্�
 
 Dashboard-এর উপরের **সহায়তা / Help** বাটনে ক্লিক করলে এই ম্যানুয়ালের web version নতুন tab-এ খুলবে। Source Markdown file-এর নাম `USER_MANUAL_BN.md`।
 
+## ১৮. Provider subscription setup
+
+Dashboard-এর **STT / LLM / TTS / SIP settings** card-টি subscription নেওয়ার পর ব্যবহার করবেন।
+
+1. Speech-to-text provider বাছুন, যেমন Deepgram।
+2. LLM provider বাছুন, যেমন Gemini বা OpenAI।
+3. TTS provider বাছুন, যেমন Azure Speech।
+4. SIP/PBX provider ও phone number পরে বসান।
+5. প্রয়োজনীয় key field-এ key লিখুন। দরকার হলে **Show keys** চাপুন।
+6. **Copy .env template** চাপুন।
+7. দেখানো template local project-এর `.env` ফাইলে paste করুন।
+8. Server restart করে `/health/ready` এবং Live voice test যাচাই করুন।
+
+এই visual form secret dashboard বা GitHub-এ save করে না। Current free proof mode provider ছাড়া mock pipeline ব্যবহার করে; real STT, LLM, TTS বা SIP/PBX চালু করতে সংশ্লিষ্ট adapter integration ও subscription প্রয়োজন। `.env` কখনো GitHub-এ commit করবেন না।
+

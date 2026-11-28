@@ -68,6 +68,10 @@ Then open `http://127.0.0.1:8000/admin/`.
 
 The dashboard currently supports local-proof administration of caller blacklist add/remove, concurrent-call limit, daily TTS character budget, max response characters, active call count, and service metrics. Phone numbers are stored and displayed only as HMAC hash/masked values.
 
+### Provider subscription setup
+
+The dashboard now includes a visual `STT / LLM / TTS / SIP settings` card. After subscribing, choose each provider, enter the key temporarily, click `Copy .env template`, paste the generated values into the local `.env` file, and restart the server. The form does not persist secrets or activate adapters; provider adapters and production credentials remain a separate integration milestone. Never commit `.env` or provider keys to GitHub.
+
 ## Production integration boundary
 
 The HTTP/WebSocket API is intentionally separated from the mock adapters. The next deployment milestone can replace `app/services/state.py` with Redis/PostgreSQL persistence and `app/adapters/mock.py` with IHMS/PBX/STT/LLM/TTS/SMS adapters without changing the admin UI contract. Before production, replace the proof token with JWT/RBAC and move all secrets to a secret manager.
