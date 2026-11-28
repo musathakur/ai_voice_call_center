@@ -72,6 +72,15 @@ def branding_path(kind: str) -> Path | None:
     return path if path.exists() else None
 
 
+def branding_metadata() -> dict:
+    data = dict(state.branding)
+    if branding_path("logo") is None:
+        data["logo_name"] = ""
+    if branding_path("favicon") is None:
+        data["favicon_name"] = ""
+    return data
+
+
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
@@ -96,7 +105,8 @@ def ready(request: Request):
 
 @app.get("/api/v1/public/branding")
 def public_branding_meta():
-    return {key: state.branding[key] for key in ("company_name", "product_name", "tagline", "logo_name", "favicon_name")}
+    data = branding_metadata()
+    return {key: data[key] for key in ("company_name", "product_name", "tagline", "logo_name", "favicon_name")}
 
 
 @app.get("/api/v1/public/branding/{kind}")
@@ -245,7 +255,7 @@ def admin_details(category: str, x_admin_token: str | None = Header(default=None
 @app.get("/api/v1/admin/branding")
 def get_branding(x_admin_token: str | None = Header(default=None)):
     require_admin(x_admin_token)
-    return dict(state.branding)
+    return branding_metadata()
 
 
 @app.patch("/api/v1/admin/branding")
