@@ -258,6 +258,7 @@ def admin_overview(x_admin_token: str | None = Header(default=None)):
         "service": "IHMS Voice AI Helpline",
         "mode": "proof",
         "active_calls": state.active_calls,
+        "today_calls": len(state.detail_rows("calls", today_only=True)),
         "concurrent_call_cap": settings.concurrent_call_cap,
         "max_chars_per_call": settings.max_chars_per_call,
         "daily_tts_chars": dict(state.tts_chars),
