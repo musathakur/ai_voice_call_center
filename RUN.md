@@ -1,0 +1,71 @@
+# IHMS Voice Concierge — Run Guide
+
+This guide runs the current subscription-free proof build. It uses local mock state and mock IHMS/provider boundaries. No Deepgram, Gemini, Azure, SMS, PBX, Redis, or PostgreSQL subscription is required for this stage.
+
+## Windows
+
+Double-click `run_windows.bat`, or run in PowerShell:
+
+```powershell
+cd H:\GitHub\ai_voice_call_center
+.\run_windows.bat
+```
+
+The batch file creates `.venv`, installs the project and test dependencies, runs tests, and starts the server. Open:
+
+- API docs: http://127.0.0.1:8000/docs
+- Admin dashboard: http://127.0.0.1:8000/admin/
+- Readiness: http://127.0.0.1:8000/health/ready
+
+Admin proof token: `local-admin-secret`.
+
+## Local audio WebSocket proof
+
+With the server running, stream generated silence or a local WAV/PCM/Opus file without SIP/PBX:
+
+```powershell
+py scripts/local_audio_test.py --text "doctor appointment chai"
+py scripts/local_audio_test.py --file .\sample.wav --text "doctor appointment chai"
+```
+
+Linux/macOS:
+
+```bash
+python scripts/local_audio_test.py --file ./sample.wav --text "doctor appointment chai"
+```
+
+The script creates a short-lived HMAC SIP test token, connects with `call_sid`, streams binary chunks, then sends a deterministic offline transcript. Expected events are `greeting`, `audio_chunk`, `response`, and `pipeline_complete`. Sending `take this medicine` demonstrates the medical-advice refusal and transfer flag. This validates the WebSocket/media and guard path; it does not measure real Deepgram WER or produce provider-generated TTS without provider credentials.
+
+## Linux
+
+```bash
+cd /path/to/ai_voice_call_center
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Then open `http://127.0.0.1:8000/admin/`.
+
+## macOS
+
+```bash
+cd /path/to/ai_voice_call_center
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Then open `http://127.0.0.1:8000/admin/`.
+
+## Admin dashboard functions
+
+The dashboard currently supports local-proof administration of caller blacklist add/remove, concurrent-call limit, daily TTS character budget, max response characters, active call count, and service metrics. Phone numbers are stored and displayed only as HMAC hash/masked values.
+
+## Production integration boundary
+
+The HTTP/WebSocket API is intentionally separated from the mock adapters. The next deployment milestone can replace `app/services/state.py` with Redis/PostgreSQL persistence and `app/adapters/mock.py` with IHMS/PBX/STT/LLM/TTS/SMS adapters without changing the admin UI contract. Before production, replace the proof token with JWT/RBAC and move all secrets to a secret manager.

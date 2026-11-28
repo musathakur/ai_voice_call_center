@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IHMS Voice Concierge Admin</title>
+  <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header><div><p class="eyebrow">DDT • IHMS VOICE CONCIERGE</p><h1>Admin Console</h1></div><span id="status" class="pill">Connecting</span></header>
+    <section class="auth card"><label>Admin token <input id="token" type="password" placeholder="local-admin-secret"></label><button id="connect">Connect</button><small>Proof mode uses the local admin token. Replace with JWT/RBAC before production.</small></section>
+    <section class="cards"><article class="metric"><span>Active calls</span><strong id="active">—</strong></article><article class="metric"><span>Call cap</span><strong id="cap">—</strong></article><article class="metric"><span>Blocked callers</span><strong id="blocked">—</strong></article><article class="metric"><span>Mode</span><strong id="mode">—</strong></article></section>
+    <section class="grid"><article class="card"><h2>Caller blacklist</h2><form id="block-form"><input id="phone" placeholder="01712345678" required><input id="reason" placeholder="Reason" value="admin action"><button>Block caller</button></form><div id="blacklist"></div></article><article class="card"><h2>Runtime limits</h2><form id="config-form"><label>Concurrent call cap<input id="call-cap" type="number" min="1"></label><label>Daily TTS character cap<input id="tts-cap" type="number" min="1000"></label><label>Max chars per call<input id="char-cap" type="number" min="200" value="2500"></label><button>Save limits</button></form><p id="message" class="message"></p></article></section>
+  </main>
+  <script src="/admin/app.js"></script>
+</body>
+</html>

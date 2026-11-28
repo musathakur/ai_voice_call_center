@@ -1,0 +1,52 @@
+# IHMS Voice Concierge — Handover
+
+## Milestone 2 — cross-platform runner and admin dashboard
+
+Date: 2026-11-28 (Asia/Dhaka)
+
+Implemented a subscription-free, deterministic proof harness from SRS v5.3. It includes:
+
+- FastAPI health/readiness endpoints and RFC-7807-style webhook rejection.
+- Signed IHMS webhook verification, timestamp replay protection, and event idempotency.
+- Trusted-proxy XFF resolution, Bangladesh E.164 normalization, HMAC phone hash and masking.
+- Local admission state, concurrent-call cap, TTS budget counters, and security headers.
+- WebSocket greeting, graceful capacity fallback, drain close code path, output sanitization.
+- Banglish negation normalization with protected healthcare/scheduling terms.
+- Factual-consistency and medical-advice refusal guards.
+- Pydantic booking bounds, 15-minute slot validation, E.164 validation and tool-call budget.
+- Mock IHMS/provider boundaries so no Deepgram/Gemini/Azure/SMS/PBX subscription is needed.
+- Cross-platform run documentation in `RUN.md` and Windows one-click runner in `run_windows.bat`.
+- Static, no-CDN admin dashboard at `/admin/` with authenticated local-proof admin APIs.
+- Caller blacklist add/remove with masked display and HMAC-only storage.
+- Runtime limit update API for concurrent calls, TTS budget and response length.
+- Local WebSocket media harness in `scripts/local_audio_test.py`: short-lived HMAC SIP token, `call_sid`, binary chunk streaming, greeting and guard/pipeline events.
+
+## Proof commands
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[test]"
+pytest
+uvicorn app.main:app --reload
+```
+
+Open `/docs` for the REST proof surface and `/health/ready` for readiness.
+
+Verified on 2026-11-28:
+
+- `py -m pytest` → **9 passed**.
+- `py -m compileall app tests` → syntax/import compilation passed.
+- FastAPI health and security-header contract exercised by the test suite.
+- Admin API/dashboard assets compiled and served from the application package.
+- End-to-end Uvicorn smoke test passed: greeting → 16,000 audio bytes → medical refusal/transfer → pipeline complete.
+
+## Deliberately not claimed as production-complete
+
+Real SIP/PBX token issuance and media, Redis/PostgreSQL persistence, Pipecat 0.0.58 audio pipeline, Deepgram/Gemini/Azure failover, SMS DLR/retry, encrypted PHI storage/KMS, S3 retention purge, Prometheus/OTel, k6/SIPp load proof, 200-utterance Banglish evaluation, legal sign-off, provider RTT, and canary/DR automation require infrastructure/subscriptions or formal evidence. They remain the next integration milestone and are not faked by this proof build.
+
+The local audio script intentionally uses an offline proof adapter for transcript/TTS events. It validates transport, admission, greeting, guard and event sequencing, but cannot prove real provider STT/LLM/TTS quality.
+
+## Next handover gate
+
+Replace `app/services/state.py` and `app/adapters/mock.py` behind the same interfaces with Redis/PostgreSQL/IHMS adapters; then add migration-backed persistence and provider contract tests before enabling production mode.
