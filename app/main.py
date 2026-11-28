@@ -246,6 +246,21 @@ async def upload_branding(kind: str, upload: UploadFile = File(...), x_admin_tok
     return {"status": "updated", "kind": kind, "bytes": len(content)}
 
 
+@app.delete("/api/v1/admin/branding/{kind}")
+def reset_branding(kind: str, x_admin_token: str | None = Header(default=None)):
+    require_admin(x_admin_token)
+    if kind not in {"logo", "favicon"}:
+        raise HTTPException(status_code=404, detail="branding asset not found")
+    key = "logo_file" if kind == "logo" else "favicon_file"
+    current = Path(state.branding[key])
+    if str(current).replace("\\", "/").startswith("runtime/branding/") and current.exists():
+        current.unlink()
+    state.branding[key] = "static/branding/ddt-horizontal.jpg" if kind == "logo" else "static/branding/ddt-icon.jpg"
+    state.save_branding()
+    state.security_audit.append({"action": "branding_reset", "kind": kind})
+    return {"status": "reset", "kind": kind}
+
+
 @app.get("/api/v1/admin/blacklist")
 def list_blacklist(x_admin_token: str | None = Header(default=None)):
     require_admin(x_admin_token)
