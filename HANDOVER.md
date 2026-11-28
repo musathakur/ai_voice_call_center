@@ -53,6 +53,8 @@ Real SIP/PBX token issuance and media, Redis/PostgreSQL persistence, Pipecat 0.0
 
 The local audio script intentionally uses an offline proof adapter for transcript/TTS events. It validates transport, admission, greeting, guard and event sequencing, but cannot prove real provider STT/LLM/TTS quality.
 
+The free browser Live Voice Test is available at `/admin/voice-test.html`. It uses browser speech recognition, a short-lived local WebSocket proof session, and browser speech synthesis; no SIP/PBX or paid provider subscription is required.
+
 ## Next handover gate
 
 Replace `app/services/state.py` and `app/adapters/mock.py` behind the same interfaces with Redis/PostgreSQL/IHMS adapters; then add migration-backed persistence and provider contract tests before enabling production mode.

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Live Voice Test</title>
+  <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+  <main class="shell voice-test-shell">
+    <header><div class="brand"><img id="brand-logo" src="/api/v1/public/branding/logo" alt="Company logo"><div><p class="eyebrow" id="brand-company">DDT</p><h1 id="brand-product">Live Voice Test</h1><p class="tagline">Free local microphone and speaker proof test</p></div></div><div class="header-actions"><a class="help-button" href="/admin/">Dashboard</a><span id="status" class="pill">Ready</span></div></header>
+    <section class="card voice-panel">
+      <h2>Browser voice concierge test</h2>
+      <p>এই free proof test-এ browser microphone-এর কথা text-এ রূপান্তর করে local voice pipeline-এ পাঠানো হবে এবং উত্তর browser speaker-এ শোনানো হবে। SIP/PBX বা paid provider লাগবে না।</p>
+      <div class="voice-actions"><button id="start" type="button">Start microphone</button><button id="stop" class="secondary" type="button" disabled>Stop test</button></div>
+      <p id="message" class="message" role="status" aria-live="polite">প্রথমে Start microphone চাপুন।</p>
+      <div id="conversation" class="conversation" aria-live="polite"></div>
+      <p class="hint">Edge/Chrome-এ microphone permission Allow করুন। Browser Speech Recognition না থাকলে local audio file test ব্যবহার করুন। Medical diagnosis বা ওষুধের dosage এই proof assistant দেবে না।</p>
+    </section>
+  </main>
+  <script src="/admin/voice-test.js?v=20261128-1"></script>
+</body>
+</html>

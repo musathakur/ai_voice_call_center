@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from pydantic import BaseModel, Field
 from app.adapters.mock import MockIHMS
 from app.core.config import Settings
 from app.core.net import resolve_source_ip
-from app.core.security import normalize_phone, phone_hash, phone_masked, verify_sip_token, verify_webhook
+from app.core.security import normalize_phone, phone_hash, phone_masked, sign_sip_token, verify_sip_token, verify_webhook
 from app.modules.guards import FactualConsistencyGuard, MedicalAdviceGuard, sanitize_output
 from app.services.state import LocalState
 
@@ -97,6 +98,20 @@ def public_branding(kind: str):
     return Response(status_code=204) if path is None else FileResponse(path, media_type="image/jpeg")
 
 
+@app.post("/api/v1/admin/voice-session")
+def create_local_voice_session(x_admin_token: str | None = Header(default=None)):
+    """Issue a short-lived browser token for the local proof voice test."""
+    require_admin(x_admin_token)
+    call_sid = f"browser-{uuid.uuid4().hex[:12]}"
+    timestamp = str(int(time.time()))
+    return {
+        "call_sid": call_sid,
+        "timestamp": timestamp,
+        "sip_token": sign_sip_token(call_sid, timestamp, settings.sip_hmac_secret.get_secret_value()),
+        "expires_in": 120,
+    }
+
+
 @app.post("/api/v1/internal/webhooks/ihms-sync")
 async def ihms_sync(request: Request):
     body = await request.body()
@@ -118,8 +133,11 @@ async def voice(websocket: WebSocket):
         await websocket.close(code=1012)
         return
     call_sid = websocket.query_params.get("call_sid", "")
-    sip_timestamp = websocket.headers.get("X-SIP-Timestamp", "")
-    sip_token = websocket.headers.get("X-SIP-Token", "")
+    # Browser proof mode cannot attach custom WebSocket headers, so it may use
+    # the short-lived query token issued by /admin/voice-session. SIP/PBX still
+    # uses the headers, and the same 120-second HMAC verification applies.
+    sip_timestamp = websocket.headers.get("X-SIP-Timestamp", "") or websocket.query_params.get("sip_timestamp", "")
+    sip_token = websocket.headers.get("X-SIP-Token", "") or websocket.query_params.get("sip_token", "")
     if not call_sid or not verify_sip_token(call_sid, sip_timestamp, sip_token, settings.sip_hmac_secret.get_secret_value(), int(time.time())):
         await websocket.close(code=1008)
         return
