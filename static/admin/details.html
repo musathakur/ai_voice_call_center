@@ -1,2 +1,28 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Details — IHMS Voice AI Helpline</title><style>:root{font-family:Inter,Segoe UI,sans-serif;color:#e8eef7;background:#0b1220}body{margin:0}.wrap{max-width:1180px;margin:auto;padding:28px 20px}.card{background:#121d30;border:1px solid #263750;border-radius:14px;padding:20px}h1{margin:0 0 6px}.muted{color:#91a4bd}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:18px 0}.toolbar label{display:grid;gap:6px;color:#a8bad0;font-size:13px;flex:1;min-width:240px;margin-right:auto}input{background:#0d1728;color:#fff;border:1px solid #263750;border-radius:8px;padding:11px}button{background:#54d2b5;color:#06251f;border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:pointer}.secondary{background:#203452;color:#d9e8fa;border:1px solid #3a5578}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.summary span{background:#203452;border:1px solid #3a5578;border-radius:8px;padding:9px 12px}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #263750;vertical-align:top;white-space:nowrap}th{background:#1b2a42;color:#a8f2df;font-size:12px}td{color:#c8d5e5;font-size:13px}.table-wrap{overflow:auto;border:1px solid #263750;border-radius:10px}.empty{text-align:center;padding:24px;color:#91a4bd}@page{size:A4 landscape;margin:12mm}@media print{body{background:#fff;color:#111}.wrap{max-width:none;padding:0}.card{background:#fff;border:0;padding:0}.toolbar,.muted{display:none}.summary span{border:1px solid #bbb;background:#fff;color:#111}th,td{border-color:#bbb;color:#111}th{background:#eee;color:#111}.table-wrap{overflow:visible;border:0}table{min-width:0;font-size:9pt}h1{font-size:18pt}}</style></head><body><main class="wrap"><section class="card"><h1 id="title">Details</h1><p id="period" class="muted"></p><div class="toolbar"><label>Search<input id="search" type="search" placeholder="Search ID, status, transcript..."></label><button id="print">Print</button><button id="pdf" class="secondary">Export PDF</button></div><div id="summary" class="summary"></div><div id="table" class="table-wrap"></div></section></main><script src="/admin/details.js?v=20261129-1"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Report — IHMS Voice AI Helpline</title>
+  <link rel="icon" type="image/jpeg" href="/api/v1/public/branding/favicon">
+  <link rel="stylesheet" href="/admin/details.css?v=20261129-1">
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <header class="report-header">
+      <img src="/api/v1/public/branding/logo" alt="Digi Drive Technology">
+      <div><p class="eyebrow">DDT • IHMS VOICE AI HELPLINE</p><h1 id="title">Call center report</h1><p id="period" class="muted"></p></div>
+    </header>
+    <div class="toolbar">
+      <label>Search<input id="search" type="search" placeholder="Search ID, status, transcript..."></label>
+      <button id="print" type="button">Print</button>
+      <button id="pdf" class="secondary" type="button">Export PDF</button>
+    </div>
+    <div id="summary" class="summary"></div>
+    <div id="table" class="table-wrap"></div>
+  </section>
+</main>
+<script src="/admin/details.js?v=20261129-2"></script>
+</body>
+</html>
