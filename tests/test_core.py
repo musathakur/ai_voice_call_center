@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -88,6 +89,8 @@ def test_admin_branding_settings_and_image_upload():
     client = TestClient(app)
     headers = {"X-Admin-Token": settings.admin_jwt_secret.get_secret_value()}
     original = dict(state.branding)
+    original_favicon_path = Path(original["favicon_file"]) if original["favicon_file"] else None
+    original_favicon_bytes = original_favicon_path.read_bytes() if original_favicon_path and original_favicon_path.exists() else None
     try:
         updated = client.patch(
             "/api/v1/admin/branding",
@@ -112,6 +115,9 @@ def test_admin_branding_settings_and_image_upload():
         state.branding.clear()
         state.branding.update(original)
         state.save_branding()
+        if original_favicon_path and original_favicon_bytes is not None:
+            original_favicon_path.parent.mkdir(parents=True, exist_ok=True)
+            original_favicon_path.write_bytes(original_favicon_bytes)
 
 
 def test_local_audio_websocket_requires_sip_token_and_accepts_binary_chunks():
