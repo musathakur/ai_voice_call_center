@@ -87,11 +87,11 @@ Dashboard-এর **STT / LLM / TTS / SIP settings** card-এ প্রতিট�
 
 | Service | ব্যবহার | মূল সুবিধা | Official page |
 |---|---|---|---|
-| Deepgram | STT | Real-time transcription ও speech intelligence | https://deepgram.com/pricing |
-| Google Gemini API | LLM | Multilingual reasoning ও structured responses | https://ai.google.dev/gemini-api/docs/get-started |
-| OpenAI API | LLM | LLM, tool calling ও realtime options | https://platform.openai.com/api-keys |
-| Azure Speech | TTS/STT | Speech recognition ও natural voice synthesis | https://portal.azure.com/ |
-| Twilio Voice | SIP/phone | Phone number, SIP ও programmable voice | https://console.twilio.com/ |
+| Deepgram | STT | Real-time transcription ও speech intelligence | [Get Deepgram subscription](https://console.deepgram.com/) |
+| Google Gemini API | LLM | Multilingual reasoning ও structured responses | [Get Gemini API key](https://aistudio.google.com/apikey) |
+| OpenAI API | LLM | LLM, tool calling ও realtime options | [Get OpenAI API key](https://platform.openai.com/api-keys) |
+| Azure Speech | TTS/STT | Speech recognition ও natural voice synthesis | [Get Azure Speech subscription](https://portal.azure.com/) |
+| Twilio Voice | SIP/phone | Phone number, SIP ও programmable voice | [Get Twilio Voice subscription](https://console.twilio.com/) |
 
 Provider-এর policy, quota ও regional availability official page-এ যাচাই করুন। ChatGPT/Gemini consumer subscription API access-এর সমান নয়। API key কখনো GitHub বা public chat-এ রাখবেন না।
 2. **Connect** চাপুন।
