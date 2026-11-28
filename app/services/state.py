@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date
+import json
+from pathlib import Path
 
 
 class LocalState:
@@ -14,6 +16,28 @@ class LocalState:
         self.blocked_callers: dict[str, dict] = {}
         self.security_audit: list[dict] = []
         self.metrics = defaultdict(int)
+        self.branding = {
+            "company_name": "Digi Drive Technology",
+            "product_name": "IHMS Voice Concierge",
+            "tagline": "AI-powered medical appointment and patient call center",
+            "logo_file": "static/branding/ddt-horizontal.jpg",
+            "favicon_file": "static/branding/ddt-icon.jpg",
+        }
+        self._branding_file = Path("runtime/branding.json")
+        self._load_branding()
+
+    def _load_branding(self) -> None:
+        try:
+            if self._branding_file.exists():
+                saved = json.loads(self._branding_file.read_text(encoding="utf-8"))
+                if isinstance(saved, dict):
+                    self.branding.update({k: v for k, v in saved.items() if k in self.branding})
+        except (OSError, ValueError, TypeError):
+            return
+
+    def save_branding(self) -> None:
+        self._branding_file.parent.mkdir(parents=True, exist_ok=True)
+        self._branding_file.write_text(json.dumps(self.branding, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def admit(self, cap: int) -> bool:
         if self.active_calls >= cap:

@@ -3,9 +3,10 @@ from __future__ import annotations
 import json
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -42,9 +43,23 @@ class RuntimeConfigPatch(BaseModel):
     max_chars_per_call: int | None = Field(default=None, ge=200, le=20000)
 
 
+class BrandingPatch(BaseModel):
+    company_name: str = Field(min_length=2, max_length=120)
+    product_name: str = Field(min_length=2, max_length=120)
+    tagline: str = Field(default="", max_length=240)
+
+
 def require_admin(token: str | None) -> None:
     if token != settings.admin_jwt_secret.get_secret_value():
         raise HTTPException(status_code=401, detail="admin authentication required")
+
+
+def branding_path(kind: str) -> Path:
+    key = "logo_file" if kind == "logo" else "favicon_file"
+    path = Path(state.branding[key])
+    if not path.exists():
+        path = Path("static/branding/ddt-horizontal.jpg" if kind == "logo" else "static/branding/ddt-icon.jpg")
+    return path
 
 
 @app.middleware("http")
@@ -67,6 +82,13 @@ def ready(request: Request):
     if getattr(request.app.state, "draining", False):
         return JSONResponse({"status": "draining"}, status_code=503)
     return {"status": "ready", "mode": "proof", "active_calls": state.active_calls}
+
+
+@app.get("/api/v1/public/branding/{kind}")
+def public_branding(kind: str):
+    if kind not in {"logo", "favicon"}:
+        raise HTTPException(status_code=404, detail="branding asset not found")
+    return FileResponse(branding_path(kind), media_type="image/jpeg")
 
 
 @app.post("/api/v1/internal/webhooks/ihms-sync")
@@ -131,6 +153,11 @@ async def voice(websocket: WebSocket):
             facts = message.get("facts", {})
             checked = FactualConsistencyGuard().apply(text, facts)
             medical = MedicalAdviceGuard().apply(checked.text)
+            if any(word in text.lower() for word in ("appointment", "doctor", "সিরিয়াল", "অ্যাপয়েন্টমেন্ট", "ডাক্তার")):
+                state.metrics["appointment_requests"] += 1
+            state.metrics["guard_events"] += len(checked.events) + len(medical.events)
+            if checked.transfer_requested or medical.transfer_requested:
+                state.metrics["transfers_requested"] += 1
             state.charge_tts(len(medical.text), settings.daily_character_budget_cap)
             await websocket.send_json({"event": "response", "text": medical.text, "transfer_requested": checked.transfer_requested or medical.transfer_requested, "guard_events": checked.events + medical.events})
     except WebSocketDisconnect:
@@ -156,7 +183,45 @@ def admin_overview(x_admin_token: str | None = Header(default=None)):
         "daily_character_budget_cap": settings.daily_character_budget_cap,
         "blocked_callers": len(state.blocked_callers),
         "metrics": dict(state.metrics),
+        "branding": dict(state.branding),
+        "medical_workflow": {
+            "appointment_requests": state.metrics["appointment_requests"],
+            "transfers_requested": state.metrics["transfers_requested"],
+            "guard_events": state.metrics["guard_events"],
+        },
     }
+
+
+@app.get("/api/v1/admin/branding")
+def get_branding(x_admin_token: str | None = Header(default=None)):
+    require_admin(x_admin_token)
+    return dict(state.branding)
+
+
+@app.patch("/api/v1/admin/branding")
+def patch_branding(payload: BrandingPatch, x_admin_token: str | None = Header(default=None)):
+    require_admin(x_admin_token)
+    state.branding.update(payload.model_dump())
+    state.save_branding()
+    state.security_audit.append({"action": "branding_update", "fields": sorted(payload.model_dump())})
+    return dict(state.branding)
+
+
+@app.post("/api/v1/admin/branding/{kind}")
+async def upload_branding(kind: str, upload: UploadFile = File(...), x_admin_token: str | None = Header(default=None)):
+    require_admin(x_admin_token)
+    if kind not in {"logo", "favicon"} or not (upload.content_type or "").startswith("image/"):
+        raise HTTPException(status_code=415, detail="upload must be an image logo or favicon")
+    content = await upload.read(5 * 1024 * 1024 + 1)
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="branding image must be 5 MB or smaller")
+    destination = Path("runtime/branding") / ("logo.jpg" if kind == "logo" else "favicon.jpg")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(content)
+    state.branding["logo_file" if kind == "logo" else "favicon_file"] = str(destination)
+    state.save_branding()
+    state.security_audit.append({"action": "branding_upload", "kind": kind, "bytes": len(content)})
+    return {"status": "updated", "kind": kind, "bytes": len(content)}
 
 
 @app.get("/api/v1/admin/blacklist")

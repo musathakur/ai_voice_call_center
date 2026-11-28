@@ -74,6 +74,31 @@ def test_admin_blacklist_and_runtime_config_are_authenticated():
     assert updated.json()["changed"]["concurrent_call_cap"] == 42
 
 
+def test_admin_branding_settings_and_image_upload():
+    client = TestClient(app)
+    headers = {"X-Admin-Token": settings.admin_jwt_secret.get_secret_value()}
+    original = dict(state.branding)
+    try:
+        updated = client.patch(
+            "/api/v1/admin/branding",
+            json={"company_name": "DDT Test Hospital", "product_name": "Voice Desk", "tagline": "Patient-first care"},
+            headers=headers,
+        )
+        assert updated.status_code == 200
+        assert updated.json()["company_name"] == "DDT Test Hospital"
+        upload = client.post(
+            "/api/v1/admin/branding/favicon",
+            files={"upload": ("favicon.jpg", b"fake-jpeg", "image/jpeg")},
+            headers=headers,
+        )
+        assert upload.status_code == 200
+        assert client.get("/api/v1/public/branding/favicon").status_code == 200
+    finally:
+        state.branding.clear()
+        state.branding.update(original)
+        state.save_branding()
+
+
 def test_local_audio_websocket_requires_sip_token_and_accepts_binary_chunks():
     client = TestClient(app)
     call_sid = "test-call"

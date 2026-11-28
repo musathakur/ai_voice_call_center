@@ -17,6 +17,8 @@ Implemented a subscription-free, deterministic proof harness from SRS v5.3. It i
 - Mock IHMS/provider boundaries so no Deepgram/Gemini/Azure/SMS/PBX subscription is needed.
 - Cross-platform run documentation in `RUN.md` and Windows one-click runner in `run_windows.bat`.
 - Static, no-CDN admin dashboard at `/admin/` with authenticated local-proof admin APIs.
+- Admin Brand & Identity settings: company name, product name, tagline, horizontal logo upload, and browser favicon upload. Default DDT assets are in `static/branding/`; uploaded runtime assets are kept under ignored `runtime/branding/`.
+- Medical operations snapshot: appointment voice-intake count, transfer/escalation count, safety-guard events, and future IHMS/SIP adapter readiness indicators.
 - Caller blacklist add/remove with masked display and HMAC-only storage.
 - Runtime limit update API for concurrent calls, TTS budget and response length.
 - Local WebSocket media harness in `scripts/local_audio_test.py`: short-lived HMAC SIP token, `call_sid`, binary chunk streaming, greeting and guard/pipeline events.
@@ -35,7 +37,7 @@ Open `/docs` for the REST proof surface and `/health/ready` for readiness.
 
 Verified on 2026-11-28:
 
-- `py -m pytest` → **9 passed**.
+- `py -m pytest` → **10 passed**.
 - `py -m compileall app tests` → syntax/import compilation passed.
 - FastAPI health and security-header contract exercised by the test suite.
 - Admin API/dashboard assets compiled and served from the application package.
