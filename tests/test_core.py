@@ -74,6 +74,9 @@ def test_admin_help_manual_is_available():
 
 def test_admin_blacklist_and_runtime_config_are_authenticated():
     client = TestClient(app)
+    runtime_path = Path("runtime/runtime_limits.json")
+    original_runtime = runtime_path.read_bytes() if runtime_path.exists() else None
+    original_limits = (settings.concurrent_call_cap, settings.max_chars_per_call)
     assert client.get("/api/v1/admin/overview").status_code == 401
     headers = {"X-Admin-Token": settings.admin_jwt_secret.get_secret_value()}
     added = client.post("/api/v1/admin/blacklist", json={"phone": "01712345678", "reason": "test"}, headers=headers)
@@ -86,9 +89,12 @@ def test_admin_blacklist_and_runtime_config_are_authenticated():
     assert updated.json()["changed"]["max_chars_per_call"] == 1800
     overview = client.get("/api/v1/admin/overview", headers=headers)
     assert overview.json()["max_chars_per_call"] == 1800
-    Path("runtime/runtime_limits.json").unlink(missing_ok=True)
-    settings.concurrent_call_cap = 30
-    settings.max_chars_per_call = 2500
+    if original_runtime is None:
+        runtime_path.unlink(missing_ok=True)
+    else:
+        runtime_path.parent.mkdir(parents=True, exist_ok=True)
+        runtime_path.write_bytes(original_runtime)
+    settings.concurrent_call_cap, settings.max_chars_per_call = original_limits
 
 
 def test_admin_branding_settings_and_image_upload():
