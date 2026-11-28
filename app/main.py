@@ -172,7 +172,7 @@ async def voice(websocket: WebSocket):
     audio_bytes = 0
     call_record = state.start_call(call_sid, source)
     try:
-        await websocket.send_json({"event": "greeting", "text": "আসসালামু আলাইকুম, ডিজিটাল হেলথকেয়ার ভয়েস অ্যাসিস্ট্যান্টে স্বাগতম। আমি কীভাবে আপনাকে সাহায্য করতে পারি?"})
+        await websocket.send_json({"event": "greeting", "text": "আসসালামু আলাইকুম। Digital Healthcare Voice Assistant-এ আপনাকে স্বাগতম। আমি মাহমুদা খান। কীভাবে আপনাকে সাহায্য করতে পারি?"})
         while True:
             received = await websocket.receive()
             if received.get("bytes") is not None:
