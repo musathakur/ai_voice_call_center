@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -54,12 +54,12 @@ def require_admin(token: str | None) -> None:
         raise HTTPException(status_code=401, detail="admin authentication required")
 
 
-def branding_path(kind: str) -> Path:
+def branding_path(kind: str) -> Path | None:
     key = "logo_file" if kind == "logo" else "favicon_file"
+    if not state.branding[key]:
+        return None
     path = Path(state.branding[key])
-    if not path.exists():
-        path = Path("static/branding/ddt-horizontal.jpg" if kind == "logo" else "static/branding/ddt-icon.jpg")
-    return path
+    return path if path.exists() else None
 
 
 @app.middleware("http")
@@ -93,7 +93,8 @@ def public_branding_meta():
 def public_branding(kind: str):
     if kind not in {"logo", "favicon"}:
         raise HTTPException(status_code=404, detail="branding asset not found")
-    return FileResponse(branding_path(kind), media_type="image/jpeg")
+    path = branding_path(kind)
+    return Response(status_code=204) if path is None else FileResponse(path, media_type="image/jpeg")
 
 
 @app.post("/api/v1/internal/webhooks/ihms-sync")
@@ -256,8 +257,8 @@ def reset_branding(kind: str, x_admin_token: str | None = Header(default=None)):
     current = Path(state.branding[key])
     if str(current).replace("\\", "/").startswith("runtime/branding/") and current.exists():
         current.unlink()
-    state.branding[key] = "static/branding/ddt-horizontal.jpg" if kind == "logo" else "static/branding/ddt-icon.jpg"
-    state.branding["logo_name" if kind == "logo" else "favicon_name"] = "ddt-horizontal.jpg" if kind == "logo" else "ddt-icon.jpg"
+    state.branding[key] = ""
+    state.branding["logo_name" if kind == "logo" else "favicon_name"] = ""
     state.save_branding()
     state.security_audit.append({"action": "branding_reset", "kind": kind})
     return {"status": "reset", "kind": kind}

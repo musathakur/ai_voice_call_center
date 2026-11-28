@@ -105,7 +105,8 @@ def test_admin_branding_settings_and_image_upload():
         assert client.get("/api/v1/public/branding/favicon").status_code == 200
         reset = client.delete("/api/v1/admin/branding/favicon", headers=headers)
         assert reset.status_code == 200
-        assert state.branding["favicon_file"] == "static/branding/ddt-icon.jpg"
+        assert state.branding["favicon_file"] == ""
+        assert client.get("/api/v1/public/branding/favicon").status_code == 204
         assert client.get("/api/v1/public/branding").json()["company_name"] == "DDT Test Hospital"
     finally:
         state.branding.clear()
