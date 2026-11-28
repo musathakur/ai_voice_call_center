@@ -86,7 +86,7 @@ def ready(request: Request):
 
 @app.get("/api/v1/public/branding")
 def public_branding_meta():
-    return {key: state.branding[key] for key in ("company_name", "product_name", "tagline")}
+    return {key: state.branding[key] for key in ("company_name", "product_name", "tagline", "logo_name", "favicon_name")}
 
 
 @app.get("/api/v1/public/branding/{kind}")
@@ -241,6 +241,7 @@ async def upload_branding(kind: str, upload: UploadFile = File(...), x_admin_tok
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(content)
     state.branding["logo_file" if kind == "logo" else "favicon_file"] = str(destination)
+    state.branding["logo_name" if kind == "logo" else "favicon_name"] = upload.filename or destination.name
     state.save_branding()
     state.security_audit.append({"action": "branding_upload", "kind": kind, "bytes": len(content)})
     return {"status": "updated", "kind": kind, "bytes": len(content)}
@@ -256,6 +257,7 @@ def reset_branding(kind: str, x_admin_token: str | None = Header(default=None)):
     if str(current).replace("\\", "/").startswith("runtime/branding/") and current.exists():
         current.unlink()
     state.branding[key] = "static/branding/ddt-horizontal.jpg" if kind == "logo" else "static/branding/ddt-icon.jpg"
+    state.branding["logo_name" if kind == "logo" else "favicon_name"] = "ddt-horizontal.jpg" if kind == "logo" else "ddt-icon.jpg"
     state.save_branding()
     state.security_audit.append({"action": "branding_reset", "kind": kind})
     return {"status": "reset", "kind": kind}

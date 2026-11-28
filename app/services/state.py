@@ -23,6 +23,8 @@ class LocalState:
             "tagline": "AI-powered medical appointment and patient call center",
             "logo_file": "static/branding/ddt-horizontal.jpg",
             "favicon_file": "static/branding/ddt-icon.jpg",
+            "logo_name": "ddt-horizontal.jpg",
+            "favicon_name": "ddt-icon.jpg",
         }
         self._branding_file = Path("runtime/branding.json")
         self._load_branding()
