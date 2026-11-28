@@ -137,12 +137,14 @@ async def voice(websocket: WebSocket):
         return
     await websocket.accept()
     audio_bytes = 0
+    call_record = state.start_call(call_sid, source)
     try:
         await websocket.send_json({"event": "greeting", "text": "আসসালামু আলাইকুম, ডিজিটাল হেলথকেয়ার ভয়েস অ্যাসিস্ট্যান্টে স্বাগতম। আমি কীভাবে আপনাকে সাহায্য করতে পারি?"})
         while True:
             received = await websocket.receive()
             if received.get("bytes") is not None:
                 audio_bytes += len(received["bytes"])
+                call_record["audio_bytes"] = audio_bytes
                 await websocket.send_json({"event": "audio_chunk", "bytes_received": audio_bytes})
                 continue
             message = json.loads(received.get("text", "{}"))
@@ -153,16 +155,23 @@ async def voice(websocket: WebSocket):
             facts = message.get("facts", {})
             checked = FactualConsistencyGuard().apply(text, facts)
             medical = MedicalAdviceGuard().apply(checked.text)
-            if any(word in text.lower() for word in ("appointment", "doctor", "সিরিয়াল", "অ্যাপয়েন্টমেন্ট", "ডাক্তার")):
+            appointment_request = any(word in text.lower() for word in ("appointment", "doctor", "সিরিয়াল", "অ্যাপয়েন্টমেন্ট", "ডাক্তার"))
+            call_record["turns"] += 1
+            call_record["last_text"] = text[:240]
+            call_record["appointment_request"] = call_record["appointment_request"] or appointment_request
+            if appointment_request:
                 state.metrics["appointment_requests"] += 1
             state.metrics["guard_events"] += len(checked.events) + len(medical.events)
             if checked.transfer_requested or medical.transfer_requested:
                 state.metrics["transfers_requested"] += 1
+            call_record["transfer_requested"] = call_record["transfer_requested"] or checked.transfer_requested or medical.transfer_requested
+            call_record["guard_events"].extend(checked.events + medical.events)
             state.charge_tts(len(medical.text), settings.daily_character_budget_cap)
             await websocket.send_json({"event": "response", "text": medical.text, "transfer_requested": checked.transfer_requested or medical.transfer_requested, "guard_events": checked.events + medical.events})
     except WebSocketDisconnect:
         pass
     finally:
+        state.finish_call(call_record)
         state.release()
 
 
@@ -190,6 +199,14 @@ def admin_overview(x_admin_token: str | None = Header(default=None)):
             "guard_events": state.metrics["guard_events"],
         },
     }
+
+
+@app.get("/api/v1/admin/details/{category}")
+def admin_details(category: str, x_admin_token: str | None = Header(default=None)):
+    require_admin(x_admin_token)
+    if category not in {"calls", "appointments", "transfers", "guards"}:
+        raise HTTPException(status_code=404, detail="detail category not found")
+    return {"category": category, "items": state.detail_rows(category)}
 
 
 @app.get("/api/v1/admin/branding")

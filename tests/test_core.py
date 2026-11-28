@@ -123,3 +123,8 @@ def test_local_audio_websocket_requires_sip_token_and_accepts_binary_chunks():
         assert response["transfer_requested"] is True
         socket.send_json({"type": "end"})
         assert socket.receive_json()["event"] == "pipeline_complete"
+    headers = {"X-Admin-Token": settings.admin_jwt_secret.get_secret_value()}
+    details = client.get("/api/v1/admin/details/calls", headers=headers)
+    assert details.status_code == 200
+    assert details.json()["items"][0]["call_sid"] == call_sid
+    assert details.json()["items"][0]["audio_bytes"] == 3200
