@@ -1,4 +1,4 @@
-# IHMS Voice Concierge — Run Guide
+# IHMS Voice AI Helpline — Run Guide
 
 This guide runs the current subscription-free proof build. It uses local mock state and mock IHMS/provider boundaries. No Deepgram, Gemini, Azure, SMS, PBX, Redis, or PostgreSQL subscription is required for this stage.
 
@@ -11,7 +11,7 @@ cd H:\GitHub\ai_voice_call_center
 .\run_windows.bat
 ```
 
-The batch file creates `.venv`, installs the project and test dependencies, runs tests, starts the server in a separate window, and automatically opens the admin dashboard in your default browser. Close the `IHMS Voice Concierge` server window to stop it.
+The batch file creates `.venv`, installs the project and test dependencies, runs tests, starts the server in a separate window, and automatically opens the admin dashboard in your default browser. Close the `IHMS Voice AI Helpline` server window to stop it.
 
 The browser URLs are:
 

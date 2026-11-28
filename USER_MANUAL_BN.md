@@ -1,4 +1,4 @@
-# IHMS Voice Concierge — বাংলা ব্যবহারকারী ম্যানুয়াল
+# IHMS Voice AI Helpline — বাংলা ব্যবহারকারী ম্যানুয়াল
 
 **সংস্করণ:** Local Proof Build 0.1  
 **প্রতিষ্ঠান:** Digi Drive Technology (DDT)  
@@ -8,7 +8,7 @@
 
 ## ১. এক নজরে: সিস্টেম কী করে
 
-IHMS Voice Concierge হলো হাসপাতালের voice call-center-এর একটি AI-ready foundation। ভবিষ্যতে রোগী ফোন করে বলতে পারবে:
+IHMS Voice AI Helpline হলো হাসপাতালের voice call-center-এর একটি AI-ready foundation। ভবিষ্যতে রোগী ফোন করে বলতে পারবে:
 
 - “আমি একজন cardiologist-এর appointment নিতে চাই।”
 - “আগামীকাল ডাক্তার দেখানোর সময় আছে?”
@@ -49,7 +49,7 @@ cd ai_voice_call_center
 4. Test চলবে। সব test pass হলে server আলাদা একটি window-তে চালু হবে।
 5. Default browser-এ Admin Dashboard নিজে থেকে খুলবে: `http://127.0.0.1:8000/admin/`
 
-Server বন্ধ করতে `IHMS Voice Concierge` নামে খোলা server window বন্ধ করুন। Browser window বন্ধ করলেই server বন্ধ হয় না।
+Server বন্ধ করতে `IHMS Voice AI Helpline` নামে খোলা server window বন্ধ করুন। Browser window বন্ধ করলেই server বন্ধ হয় না।
 
 ### PowerShell দিয়ে চালু করার বিকল্প
 

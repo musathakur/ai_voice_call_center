@@ -56,7 +56,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="IHMS Voice Concierge", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="IHMS Voice AI Helpline", version="0.1.0", lifespan=lifespan)
 app.mount("/admin", StaticFiles(directory="static/admin", html=True), name="admin")
 
 
@@ -254,7 +254,7 @@ def metrics():
 def admin_overview(x_admin_token: str | None = Header(default=None)):
     require_admin(x_admin_token)
     return {
-        "service": "IHMS Voice Concierge",
+        "service": "IHMS Voice AI Helpline",
         "mode": "proof",
         "active_calls": state.active_calls,
         "concurrent_call_cap": settings.concurrent_call_cap,

@@ -19,8 +19,8 @@ class LocalState:
         self.call_records: list[dict] = []
         self.branding = {
             "company_name": "Digi Drive Technology",
-            "product_name": "IHMS Voice Concierge",
-            "tagline": "AI-powered medical appointment and patient call center",
+            "product_name": "IHMS Voice AI Helpline",
+            "tagline": "Automated Voice Call Assistance for Hospitals",
             "logo_file": "static/branding/ddt-horizontal.jpg",
             "favicon_file": "static/branding/ddt-icon.jpg",
             "logo_name": "ddt-horizontal.jpg",

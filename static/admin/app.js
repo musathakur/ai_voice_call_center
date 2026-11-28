@@ -23,7 +23,7 @@ $("logo-remove").onclick=()=>resetBrand("logo");
 $("favicon-remove").onclick=()=>resetBrand("favicon");
 $("logo-upload").onchange=()=>previewSelected("logo-upload","logo-file-name","logo-preview");
 $("favicon-upload").onchange=()=>previewSelected("favicon-upload","favicon-file-name","favicon-preview");
-async function loadPublicBranding(){try{const brand=await fetch("/api/v1/public/branding").then(r=>r.json());$("company-name").value=brand.company_name||"";$("product-name").value=brand.product_name||"";$("tagline").value=brand.tagline||"";$("brand-company").textContent=`DDT • ${(brand.company_name||"").toUpperCase()}`;$("brand-product").textContent=brand.product_name||"IHMS Voice Concierge";$("brand-tagline").textContent=brand.tagline||""}catch(e){$("message").textContent="Brand settings could not be loaded"}}
+async function loadPublicBranding(){try{const brand=await fetch("/api/v1/public/branding").then(r=>r.json());$("company-name").value=brand.company_name||"";$("product-name").value=brand.product_name||"";$("tagline").value=brand.tagline||"";$("brand-company").textContent=`DDT • ${(brand.company_name||"").toUpperCase()}`;$("brand-product").textContent=brand.product_name||"IHMS Voice AI Helpline";$("brand-tagline").textContent=brand.tagline||""}catch(e){$("message").textContent="Brand settings could not be loaded"}}
 loadPublicBranding();
 const baseRefresh=refresh;refresh=async()=>{const result=await baseRefresh();const brand=await api("/api/v1/admin/branding");updateAssetNames(brand);return result};
 fetch("/api/v1/public/branding").then(updateAssetNames).catch(()=>{});
