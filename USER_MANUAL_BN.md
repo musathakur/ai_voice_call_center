@@ -2,7 +2,7 @@
 
 **সংস্করণ:** Local Proof Build 0.1  
 **প্রতিষ্ঠান:** Digi Drive Technology (DDT)  
-**সিস্টেমের উদ্দেশ্য:** রোগীর voice call গ্রহণ, সাধারণ তথ্য দেওয়া, appointment request সংগ্রহ এবং প্রয়োজন হলে human support-এ transfer flag তৈরি করা।
+**সিস্টেমের উদ্দেশ্য:** রোগীর inbound voice call গ্রহণ, সাধারণ তথ্য দেওয়া, appointment request সংগ্রহ এবং complex, জরুরি বা human request হলে human support-এ transfer flag তৈরি করা।
 
 > গুরুত্বপূর্ণ: বর্তমান সংস্করণটি subscription-free local proof build। এখানে কোনো আসল ফোন নম্বর, SIP/PBX, Deepgram, Gemini, Azure TTS, PostgreSQL বা Redis সংযুক্ত নেই। তাই এই ম্যানুয়াল দেখে local test করা যাবে, কিন্তু real patient call বা real appointment booking production integration ছাড়া করা যাবে না।
 
@@ -15,7 +15,7 @@ IHMS Voice AI Helpline হলো হাসপাতালের voice call-cente
 - “হাসপাতালের ঠিকানা ও visiting hour বলুন।”
 - “আমার রিপোর্ট সম্পর্কে ডাক্তারকে কথা বলতে চাই।”
 
-সিস্টেমের নিরাপত্তা নিয়ম অনুযায়ী AI নিজে diagnosis বা medicine dosage দেবে না। চিকিৎসা-পরামর্শের প্রশ্ন হলে নিরাপদ উত্তর ও human transfer flag তৈরি করবে।
+সিস্টেমের নিরাপত্তা নিয়ম অনুযায়ী AI নিজে diagnosis বা medicine dosage দেবে না। চিকিৎসা-পরামর্শ, জরুরি/complex call, বা caller human support চাইলে নিরাপদ উত্তর ও human transfer flag তৈরি করবে। বাস্তব agent-এ transfer চালু করতে SIP/PBX bridge ও routing integration লাগবে।
 
 ## ২. প্রথমবার প্রস্তুতি
 
@@ -275,7 +275,7 @@ Production integration-এর আগে এই ধাপগুলো সম্�
 5. SIP/PBX number ও media gateway
 6. Real STT, LLM, TTS provider credentials
 7. Redis/PostgreSQL persistence
-8. Transfer-to-agent workflow
+8. Transfer-to-agent workflow: explicit human request, urgent/complex call, medical refusal বা provider failure হলে SIP/PBX agent bridge
 9. Audit, monitoring, retry ও disaster recovery
 10. Hospital-specific clinical/legal review
 

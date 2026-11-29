@@ -155,3 +155,18 @@ def test_local_audio_websocket_requires_sip_token_and_accepts_binary_chunks():
     report = client.get("/api/v1/admin/report?start=2000-01-01&end=2100-01-01", headers=headers)
     assert report.status_code == 200
     assert report.json()["summary"]["calls"] >= 1
+
+
+def test_explicit_human_request_sets_transfer_flag():
+    client = TestClient(app)
+    call_sid = "human-transfer-call"
+    timestamp = str(int(__import__("time").time()))
+    token = sign_sip_token(call_sid, timestamp, settings.sip_hmac_secret.get_secret_value())
+    with client.websocket_connect(f"/api/v1/ws/voice?call_sid={call_sid}", headers={"X-SIP-Timestamp": timestamp, "X-SIP-Token": token}) as socket:
+        assert socket.receive_json()["event"] == "greeting"
+        socket.send_json({"text": "আমি একজন মানুষের সাথে কথা বলতে চাই"})
+        response = socket.receive_json()
+        assert response["transfer_requested"] is True
+        assert "human_escalation_requested" in response["guard_events"]
+        socket.send_json({"type": "end"})
+        assert socket.receive_json()["event"] == "pipeline_complete"

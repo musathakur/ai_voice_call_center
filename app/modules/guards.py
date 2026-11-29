@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass, field
 
 MEDICAL_REFUSAL = "জরুরি বা চিকিৎসা সংক্রান্ত পরামর্শের জন্য আমি আপনাকে আমাদের ডাক্তারের সাথে সংযুক্ত করছি।"
+HUMAN_ESCALATION = "আপনার কলটি মানব সহায়তা টিমের কাছে স্থানান্তরের জন্য চিহ্নিত করা হয়েছে।"
 
 
 @dataclass
@@ -30,6 +31,21 @@ class MedicalAdviceGuard:
     def apply(self, text: str) -> GuardResult:
         if self._PATTERN.search(text):
             return GuardResult(MEDICAL_REFUSAL, transfer_requested=True, events=["medical_advice_refusal"])
+        return GuardResult(text)
+
+
+class HumanEscalationGuard:
+    """Flag explicit human requests and urgent/complex calls for handoff."""
+
+    _PATTERN = re.compile(
+        r"\b(agent|human|operator|representative|emergency|urgent|হিউম্যান|মানুষ|মানব|অপারেটর|কর্মকর্তা|জরুরি|ইমার্জেন্সি)\b"
+        r"|ডাক্তারের সাথে কথা|মানুষের সাথে কথা|বুঝতে পারছেন না",
+        re.I,
+    )
+
+    def apply(self, text: str) -> GuardResult:
+        if self._PATTERN.search(text):
+            return GuardResult(HUMAN_ESCALATION, transfer_requested=True, events=["human_escalation_requested"])
         return GuardResult(text)
 
 

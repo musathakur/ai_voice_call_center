@@ -16,7 +16,7 @@ from app.adapters.mock import MockIHMS
 from app.core.config import Settings
 from app.core.net import resolve_source_ip
 from app.core.security import normalize_phone, phone_hash, phone_masked, sign_sip_token, verify_sip_token, verify_webhook
-from app.modules.guards import FactualConsistencyGuard, MedicalAdviceGuard, sanitize_output
+from app.modules.guards import FactualConsistencyGuard, HumanEscalationGuard, MedicalAdviceGuard, sanitize_output
 from app.services.state import LocalState
 
 settings = Settings()
@@ -232,19 +232,21 @@ async def voice(websocket: WebSocket):
             facts = message.get("facts", {})
             checked = FactualConsistencyGuard().apply(text, facts)
             medical = MedicalAdviceGuard().apply(checked.text)
+            escalation = HumanEscalationGuard().apply(medical.text)
             appointment_request = any(word in text.lower() for word in ("appointment", "doctor", "সিরিয়াল", "অ্যাপয়েন্টমেন্ট", "ডাক্তার"))
             call_record["turns"] += 1
             call_record["last_text"] = text[:240]
             call_record["appointment_request"] = call_record["appointment_request"] or appointment_request
             if appointment_request:
                 state.metrics["appointment_requests"] += 1
-            state.metrics["guard_events"] += len(checked.events) + len(medical.events)
-            if checked.transfer_requested or medical.transfer_requested:
+            transfer_requested = checked.transfer_requested or medical.transfer_requested or escalation.transfer_requested
+            state.metrics["guard_events"] += len(checked.events) + len(medical.events) + len(escalation.events)
+            if transfer_requested:
                 state.metrics["transfers_requested"] += 1
-            call_record["transfer_requested"] = call_record["transfer_requested"] or checked.transfer_requested or medical.transfer_requested
-            call_record["guard_events"].extend(checked.events + medical.events)
-            state.charge_tts(len(medical.text), settings.daily_character_budget_cap)
-            await websocket.send_json({"event": "response", "text": medical.text, "transfer_requested": checked.transfer_requested or medical.transfer_requested, "guard_events": checked.events + medical.events})
+            call_record["transfer_requested"] = call_record["transfer_requested"] or transfer_requested
+            call_record["guard_events"].extend(checked.events + medical.events + escalation.events)
+            state.charge_tts(len(escalation.text), settings.daily_character_budget_cap)
+            await websocket.send_json({"event": "response", "text": escalation.text, "transfer_requested": transfer_requested, "guard_events": checked.events + medical.events + escalation.events})
     except WebSocketDisconnect:
         pass
     finally:

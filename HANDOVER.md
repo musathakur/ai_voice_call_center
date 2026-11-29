@@ -13,6 +13,7 @@ Implemented a subscription-free, deterministic proof harness from SRS v5.3. It i
 - WebSocket greeting, graceful capacity fallback, drain close code path, output sanitization.
 - Banglish negation normalization with protected healthcare/scheduling terms.
 - Factual-consistency and medical-advice refusal guards.
+- Human-escalation guard for explicit human requests and urgent/complex call language; proof flow records a transfer flag for agent handoff.
 - Pydantic booking bounds, 15-minute slot validation, E.164 validation and tool-call budget.
 - Mock IHMS/provider boundaries so no Deepgram/Gemini/Azure/SMS/PBX subscription is needed.
 - Cross-platform run documentation in `RUN.md` and Windows one-click runner in `run_windows.bat`.
@@ -46,7 +47,7 @@ Open `/docs` for the REST proof surface and `/health/ready` for readiness.
 
 Verified on 2026-11-29:
 
-- `py -m pytest` → **11 passed**.
+- `py -m pytest` → **12 passed**.
 - `node --check static/admin/app.js`, `node --check static/admin/details.js`, and `node --check static/admin/manual.js` → passed.
 - `git diff --check` → passed.
 - `py -m compileall app tests` → syntax/import compilation passed.
@@ -56,7 +57,7 @@ Verified on 2026-11-29:
 
 ## Deliberately not claimed as production-complete
 
-Real SIP/PBX token issuance and media, Redis/PostgreSQL persistence, Pipecat 0.0.58 audio pipeline, Deepgram/Gemini/Azure failover, SMS DLR/retry, encrypted PHI storage/KMS, S3 retention purge, Prometheus/OTel, k6/SIPp load proof, 200-utterance Banglish evaluation, legal sign-off, provider RTT, and canary/DR automation require infrastructure/subscriptions or formal evidence. They remain the next integration milestone and are not faked by this proof build.
+Real SIP/PBX token issuance and media, agent bridge/routing for human transfer, Redis/PostgreSQL persistence, Pipecat 0.0.58 audio pipeline, Deepgram/Gemini/Azure failover, SMS DLR/retry, encrypted PHI storage/KMS, S3 retention purge, Prometheus/OTel, k6/SIPp load proof, 200-utterance Banglish evaluation, legal sign-off, provider RTT, and canary/DR automation require infrastructure/subscriptions or formal evidence. They remain the next integration milestone and are not faked by this proof build.
 
 The local audio script intentionally uses an offline proof adapter for transcript/TTS events. It validates transport, admission, greeting, guard and event sequencing, but cannot prove real provider STT/LLM/TTS quality.
 
@@ -70,7 +71,7 @@ Replace `app/services/state.py` and `app/adapters/mock.py` behind the same inter
 
 1. **IHMS appointment API:** replace `MockIHMS.slots()` and `MockIHMS.book()` while preserving their input/output contract. Add authentication, timeout, retry, idempotency, and provider contract tests.
 2. **IHMS event sync:** connect the hospital publisher to `/api/v1/internal/webhooks/ihms-sync`. Preserve the HMAC signature, timestamp drift check, and `event_id` deduplication before processing events.
-3. **Voice providers:** replace the offline proof path in `app/main.py` with separate STT, LLM, TTS, and SIP adapters. Keep `FactualConsistencyGuard`, `MedicalAdviceGuard`, sanitization, transfer flags, and audit events around the provider calls.
+3. **Voice providers and transfer:** replace the offline proof path in `app/main.py` with separate STT, LLM, TTS, and SIP adapters. Keep `FactualConsistencyGuard`, `MedicalAdviceGuard`, `HumanEscalationGuard`, sanitization, transfer flags, and audit events around provider calls; then connect the transfer flag to SIP REFER or an agent bridge with routing, metadata handoff, timeout, and fallback handling.
 4. **Configuration:** put provider endpoints and credentials in local/deployment `.env` or a secret manager. Never put keys in the dashboard, source code, screenshots, or GitHub. Set `APP_ENV=production` and configure `IHMS_BASE_URL` before enabling the real REST integration mode.
 5. **Persistence:** replace in-memory `LocalState` with PostgreSQL/Redis-backed repositories before relying on call history, reports, runtime metrics, or audit records in production.
 6. **Frontend provider map:** `static/admin/app.js` contains official provider-console links only. API credentials and runtime adapter configuration belong in the backend environment, not in this browser code.

@@ -150,7 +150,7 @@ Production: replace MockIHMS.book, add idempotency storage, confirmation state, 
 
 Escalate on explicit human request, repeated recognition failure, emergency keywords, medical refusal, or provider failure.
 
-Current: transfer flags are generated in proof flow.  
+Current: transfer flags are generated in proof flow for explicit human requests, urgent/complex language, and medical-advice refusal.
 Production: SIP REFER or bridge, agent routing, metadata handoff, timeout, and SMS fallback are required.
 
 ### FR-010 SMS fallback
